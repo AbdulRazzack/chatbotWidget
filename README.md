@@ -276,12 +276,13 @@ npx serve .             # terminal 2 → http://localhost:3000/demo/public.html
 | `data-token-url` / `tokenUrl` | URL | Defaults to `http://localhost:8787/token` |
 | `data-start-open` / `startOpen` | `true` | Open on load |
 | `data-manual-init` | `true` | Don't auto-start; call `VettingChat.init()` yourself |
-| `authToken` (JS only) | string | Portal login token |
+| `data-auth-storage-key` / `authStorageKey` | string | localStorage key holding the portal login token (VETTING: `accessToken`). Read when a chat opens |
+| `authToken` (JS only) | string | Portal login token (takes priority over `authStorageKey`) |
 
 JS API: `window.VettingChat.init(options)`, `window.VettingChat.destroy()`.
 
-**Going live** also needs: real portal-token settings instead of `DEV_TEST_LOGINS`, `ALLOWED_ORIGINS`
-set, the token server deployed behind HTTPS (e.g. Azure App Service), and `widget.js` hosted on a CDN.
+**Staging and live** use the C# Azure Function in **[azure-function/](azure-function/README.md)** instead of
+the Node token server. That guide has the settings, deployment steps and the exact script tags.
 
 ---
 
@@ -337,7 +338,8 @@ src/
   hooks/useConversation.ts Direct Line connection, messages, typing, ticket detection
   components/              Launcher, ChatWindow, MessageList, RichText, Composer, QuickReplies, HandoffForm, TicketConfirmation
   styles/widget.css        scoped styles; brand colours are CSS variables at the top
-server/token-server.js     token server (real agents)
+azure-function/            token service for staging/live (C# Azure Function); see its README
+server/token-server.js     token server for local development (same behaviour, Node)
 mock-copilot/server.js     local mock: token server + Direct Line + 3 agents + ticket agent
 demo/                      pages loading the built dist/widget.js
 COPILOT_STUDIO.md          what the agent builders must set up

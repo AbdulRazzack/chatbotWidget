@@ -5,3 +5,6 @@ dist
 !.env.example
 .DS_Store
 *.log
+azure-function/bin
+azure-function/obj
+azure-function/local.settings.json

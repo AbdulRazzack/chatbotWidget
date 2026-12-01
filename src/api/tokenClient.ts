@@ -6,7 +6,8 @@ import type { TokenResponse, WidgetConfig } from "../types";
  */
 export async function fetchDirectLineToken(config: WidgetConfig): Promise<TokenResponse> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (config.authToken) headers.Authorization = `Bearer ${config.authToken}`;
+  const authToken = config.authToken ?? readStoredToken(config.authStorageKey);
+  if (authToken) headers.Authorization = `Bearer ${authToken}`;
 
   const res = await fetch(config.tokenUrl, {
     method: "POST",
@@ -21,4 +22,22 @@ export async function fetchDirectLineToken(config: WidgetConfig): Promise<TokenR
     throw new Error("Token server returned an incomplete response");
   }
   return data as TokenResponse;
+}
+
+/**
+ * Reads the portal's login token from localStorage (VETTING's portal keeps it under "accessToken").
+ * Read fresh for every chat so a renewed login is picked up. Some apps store it JSON-encoded with
+ * quotes, so those are removed. The token server checks it; the widget never decodes or trusts it.
+ */
+function readStoredToken(key: string | undefined): string | undefined {
+  if (!key) return undefined;
+  try {
+    const raw = window.localStorage.getItem(key)?.trim();
+    if (!raw) return undefined;
+    const token = raw.replace(/^"(.*)"$/, "$1");
+    return token && token !== "null" && token !== "undefined" ? token : undefined;
+  } catch {
+    // Storage can be blocked (privacy settings, sandboxed iframes): fall back to an anonymous chat.
+    return undefined;
+  }
 }

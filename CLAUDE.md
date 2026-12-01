@@ -12,8 +12,12 @@ The **same widget** runs on three sites (public, client portal, candidate portal
 ## Key decisions
 - Vite library mode → one IIFE file `dist/widget.js`. Public API: `window.VettingChat.init/destroy`.
 - Rendered inside a Shadow DOM; CSS imported with `?inline` and injected into the shadow root.
-- `server/token-server.js` swaps a per-agent Direct Line secret for a short-lived token and picks the agent
-  from the **verified** portal JWT. The widget never holds secrets.
+- The token service swaps a per-agent Direct Line secret for a short-lived token and picks the agent
+  from the **verified** portal JWT. The widget never holds secrets. Staging/live use the C# Azure
+  Function in `azure-function/` (VETTING has no Node hosting); `server/token-server.js` is for local
+  dev. VETTING's portal JWT is localStorage `accessToken`, role claim `LoginRole`.
+- The token service forwards only the chosen audience to Copilot Studio: no email, claims or login
+  token. VETTING doesn't want the chatbot reading candidate/client records yet.
 - `src/hooks/useConversation.ts` owns the Direct Line connection (botframework-directlinejs).
   Copilot Studio doesn't stream over Direct Line, so we show a typing indicator instead.
 - Widget ↔ agent events (`startConversation`, `handoffRequest`, `ticketCreated`, `ticketFailed`,
