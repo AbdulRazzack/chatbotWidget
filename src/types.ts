@@ -7,6 +7,11 @@ export interface WidgetConfig {
   region?: Region;
   /** Short-lived signed token issued by the client/candidate portal. Never set on the public site. */
   authToken?: string;
+  /**
+   * Name of the localStorage key holding the portal login token (VETTING's portal: "accessToken").
+   * Read each time a chat starts. Ignored if authToken is passed directly.
+   */
+  authStorageKey?: string;
   /** Our token server, which exchanges a Copilot Studio Direct Line secret for a conversation token. */
   tokenUrl: string;
   /** Open the chat window immediately on load. */

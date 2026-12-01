@@ -1,0 +1,30 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+
+    "ALLOWED_ORIGINS": "https://vetting.ipedge.net,https://staging.vetting.com",
+    "DIRECTLINE_DOMAIN": "https://europe.directline.botframework.com/v3/directline",
+
+    "DIRECTLINE_SECRET_PUBLIC": "",
+    "DIRECTLINE_SECRET_CLIENT": "",
+    "DIRECTLINE_SECRET_CANDIDATE": "",
+
+    "PORTAL_SIGNING_KEY": "",
+    "PORTAL_SIGNING_KEY_BASE64": "false",
+    "PORTAL_PUBLIC_KEY": "",
+    "PORTAL_JWKS_URL": "",
+    "PORTAL_ISSUER": "",
+    "PORTAL_AUDIENCE": "",
+    "PORTAL_ROLE_CLAIM": "LoginRole",
+
+    "CANDIDATE_ROLES": "Candidate",
+
+    "RATE_LIMIT_PER_MINUTE": "20",
+    "DEV_TEST_LOGINS": ""
+  },
+  "Host": {
+    "LocalHttpPort": 7071
+  }
+}
