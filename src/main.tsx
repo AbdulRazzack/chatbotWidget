@@ -22,6 +22,7 @@ function configFromScript(el: HTMLScriptElement | null): Partial<WidgetConfig> {
     audience: d.audience as Audience | undefined,
     region: d.region as Region | undefined,
     tokenUrl: d.tokenUrl,
+    authStorageKey: d.authStorageKey,
     startOpen: d.startOpen === "true",
   };
 }
@@ -33,6 +34,7 @@ function normalise(input: Partial<WidgetConfig>): WidgetConfig {
     audience,
     region,
     authToken: input.authToken,
+    authStorageKey: input.authStorageKey,
     tokenUrl: input.tokenUrl || DEFAULT_TOKEN_URL,
     startOpen: input.startOpen,
   };
