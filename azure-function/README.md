@@ -8,7 +8,7 @@ and live. It runs as two HTTP functions in an Azure Function App (.NET isolated 
 | `POST /api/token` | Called by the chat widget when a chat opens. Swaps a Copilot Studio **Direct Line secret** (kept here, never in the browser) for a short-lived chat token. It also picks the **public, client or candidate** chatbot from the visitor's portal login. |
 | `GET /api/health` | Shows whether the settings are complete: setting names only, never values. |
 
-## What it does and doesn't do with logins
+## What it does and does not do with logins
 
 - **No login** (public website, referees): public chatbot.
 - **Portal login**: the widget sends the portal's `accessToken` (from localStorage). The function
