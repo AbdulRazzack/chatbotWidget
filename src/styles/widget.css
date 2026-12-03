@@ -22,9 +22,11 @@
   --vc-success: #1e7d45;
   --vc-radius: 16px;
   --vc-shadow: 0 16px 48px rgba(25, 65, 155, 0.22);
-  --vc-font-heading: "Sofia Pro", "Futura PT", Futura, "Century Gothic", "Avenir Next", system-ui, sans-serif;
+  /* Sofia Pro is bundled (see fonts.css); the rest are fallbacks while it loads. */
+  --vc-font-body: "VC Sofia Pro", "Sofia Pro", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --vc-font-heading: var(--vc-font-body);
 
-  font-family: "Avenir Next", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: var(--vc-font-body);
   font-size: 14px;
   line-height: 1.45;
   color: var(--vc-text);
@@ -347,7 +349,7 @@ button:disabled {
   gap: 4px;
   font-weight: 500;
 }
-.vc-handoff input:not([type="radio"]),
+.vc-handoff input:not([type="radio"]):not([type="checkbox"]),
 .vc-handoff textarea {
   font: inherit;
   border: 1px solid var(--vc-border);
@@ -356,12 +358,31 @@ button:disabled {
   color: var(--vc-text);
   background: var(--vc-bg);
 }
-.vc-handoff input:not([type="radio"]):focus,
+.vc-handoff input:not([type="radio"]):not([type="checkbox"]):focus,
 .vc-handoff textarea:focus {
   border-color: var(--vc-primary);
 }
-.vc-handoff input[type="radio"] {
+.vc-handoff input[type="radio"],
+.vc-handoff input[type="checkbox"] {
   accent-color: var(--vc-primary);
+}
+.vc-handoff input:disabled {
+  opacity: 0.5;
+}
+.vc-handoff label.vc-check {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 400;
+  margin-top: -4px;
+}
+.vc-handoff label.vc-check input {
+  margin-top: 3px;
+}
+.vc-field-hint {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--vc-muted, #666);
 }
 .vc-handoff fieldset {
   border: 1px solid var(--vc-border);
@@ -554,7 +575,7 @@ button:disabled {
 
 /* Text fields: slimmer navy focus ring (orange ring stays on buttons). */
 .vc-composer textarea:focus-visible,
-.vc-handoff input:not([type="radio"]):focus-visible,
+.vc-handoff input:not([type="radio"]):not([type="checkbox"]):focus-visible,
 .vc-handoff textarea:focus-visible {
   outline: 2px solid var(--vc-primary);
   outline-offset: 1px;

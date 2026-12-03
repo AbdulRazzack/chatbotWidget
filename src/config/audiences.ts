@@ -7,6 +7,8 @@ export interface AudienceSettings {
   quickReplies: string[];
   /** Public visitors must say whether they're a candidate, client or referee before handoff. */
   askVisitorType: boolean;
+  /** Pricing enquiries (public/client) need a full name; the candidate framework only needs email + employer. */
+  requireName: boolean;
   /** Logged-in portals may show the user's own open cases. */
   canViewCases: boolean;
   /** Show the paperclip so visitors can attach screenshots. Also needs "File uploads" on in Copilot Studio. */
@@ -22,11 +24,12 @@ export const AUDIENCES: Record<Audience, AudienceSettings> = {
       "Hi! I can help with questions about VETTING's checks and services. If you need a person, I can pass you to our support team.",
     quickReplies: [
       "What checks do you offer?",
-      "I'm a referee, what do I need to do?",
-      "How long does a DBS check take?",
+      "Pricing or a quote",
+      "I'm a referee and need more information",
       "Talk to a person",
     ],
     askVisitorType: true,
+    requireName: true,
     canViewCases: false,
     allowAttachments: true,
   },
@@ -38,10 +41,11 @@ export const AUDIENCES: Record<Audience, AudienceSettings> = {
     quickReplies: [
       "A candidate can't submit their check",
       "Licence upgrade or renewal",
-      "I can't log in",
+      "A question about an invoice",
       "Talk to a person",
     ],
     askVisitorType: false,
+    requireName: true,
     canViewCases: true,
     allowAttachments: true,
   },
@@ -51,12 +55,13 @@ export const AUDIENCES: Record<Audience, AudienceSettings> = {
     greeting:
       "Hi! I can help you complete your checks. Please don't share passwords, passport images or criminal-record details in this chat.",
     quickReplies: [
-      "My check link has expired",
-      "I can't submit my application",
-      "What documents do I need?",
+      "Update on my check",
+      "My check link isn't working",
+      "My document was rejected",
       "Talk to a person",
     ],
     askVisitorType: false,
+    requireName: false,
     canViewCases: true,
     allowAttachments: true,
   },

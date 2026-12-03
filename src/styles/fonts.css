@@ -1,0 +1,32 @@
+/* Sofia Pro (Mostardesign), subset to Latin, as woff2. In library mode Vite inlines these
+   files into widget.js as data URLs, so the widget stays a single file.
+   Injected into the host page's <head> by main.tsx: Chrome ignores @font-face inside a Shadow DOM.
+   The family name is namespaced so it can't clash with a Sofia Pro the host page already loads. */
+@font-face {
+  font-family: "VC Sofia Pro";
+  src: url("./fonts/sofia-pro-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "VC Sofia Pro";
+  src: url("./fonts/sofia-pro-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "VC Sofia Pro";
+  src: url("./fonts/sofia-pro-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "VC Sofia Pro";
+  src: url("./fonts/sofia-pro-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

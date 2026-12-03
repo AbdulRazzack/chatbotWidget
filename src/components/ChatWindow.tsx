@@ -117,6 +117,7 @@ export function ChatWindow({ config, onClose }: Props) {
       {view === "handoff" && (
         <HandoffForm
           askVisitorType={settings.askVisitorType}
+          requireName={settings.requireName}
           submitting={submitting}
           error={handoffError}
           onSubmit={handleHandoff}

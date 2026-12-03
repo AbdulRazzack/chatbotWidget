@@ -1,5 +1,6 @@
 import { createRoot, type Root } from "react-dom/client";
 import { App } from "./App";
+import fontFaces from "./styles/fonts.css?inline";
 import styles from "./styles/widget.css?inline";
 import type { Audience, Region, WidgetConfig } from "./types";
 
@@ -40,10 +41,20 @@ function normalise(input: Partial<WidgetConfig>): WidgetConfig {
   };
 }
 
+/** @font-face must live in the document, not the Shadow DOM, or Chrome ignores it. Added once. */
+function loadFonts() {
+  if (document.getElementById("vetting-chat-fonts")) return;
+  const style = document.createElement("style");
+  style.id = "vetting-chat-fonts";
+  style.textContent = fontFaces;
+  document.head.appendChild(style);
+}
+
 /** Mounts (or re-mounts) the widget inside a Shadow DOM so host-page CSS can't affect it. */
 function init(options: Partial<WidgetConfig> = {}) {
   const config = normalise({ ...configFromScript(currentScript), ...options });
 
+  loadFonts();
   if (!host) {
     host = document.createElement("div");
     host.id = "vetting-chat-widget";

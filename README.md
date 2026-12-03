@@ -298,9 +298,10 @@ chat message too:
 
 ```
 Please create a support ticket for me.
-Name: Jane Test
-Email: jane007@test.com
-I am a: referee          ← public site only
+Name: Jane Test                      ← optional on the candidate site
+Registered email: jane007@test.com   ← email registered on the portal
+Employer: Acme Ltd                   ← or "Individual candidate"
+I am a: candidate                    ← public site only
 Region: UK
 Issue: Cannot submit my DBS Enhanced application
 ```

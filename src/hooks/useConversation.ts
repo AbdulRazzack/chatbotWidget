@@ -50,15 +50,21 @@ export function findTicketRef(text: string): string | null {
 export const isTicketFailure = (text: string) =>
   /ticket failed|could(?:n'?t| not) (?:create|log|raise)/i.test(text);
 
-/** Turns the handoff form into the chat message the front agent passes to the Ticket Agent. */
+/**
+ * Turns the handoff form into the chat message the front agent passes to the Ticket Agent.
+ * Field names match the Support Agent Intent Recognition & Ticket Creation Framework:
+ * registered portal email + employer (or individual candidate) are the two mandatory details.
+ */
 export function handoffMessage(req: HandoffRequest): string {
+  const employer = req.individualCandidate ? "Individual candidate" : req.employer.trim();
   return [
     "Please create a support ticket for me.",
-    `Name: ${req.name}`,
-    `Email: ${req.email}`,
+    req.name.trim() ? `Name: ${req.name.trim()}` : null,
+    `Registered email: ${req.email.trim()}`,
+    employer ? `Employer: ${employer}` : null,
     req.visitorType ? `I am a: ${req.visitorType}` : null,
     req.region ? `Region: ${req.region}` : null,
-    `Issue: ${req.issue}`,
+    `Issue: ${req.issue.trim()}`,
   ]
     .filter(Boolean)
     .join("\n");

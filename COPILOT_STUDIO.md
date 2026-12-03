@@ -33,9 +33,10 @@ through the same route as a typed request: front agent → **VETTING Ticket Agen
 
 ```
 Please create a support ticket for me.
-Name: Jane Test
-Email: jane007@test.com
-I am a: referee          ← public site only
+Name: Jane Test                      ← optional on the candidate site
+Registered email: jane007@test.com   ← email registered on the portal
+Employer: Acme Ltd                   ← or "Individual candidate"
+I am a: candidate                    ← public site only
 Region: UK
 Issue: Cannot submit my DBS Enhanced application
 ```
@@ -47,16 +48,65 @@ support-email fallback. If the agent asks a follow-up question instead, the visi
 ### Instructions to add
 
 **VETTING Ticket Agent** (published, "Let other agents connect to and use this one" on):
-> When another agent sends you a request, it will include the person's name, email, category
-> (Candidate, Client or Referee), region and issue. Use those values exactly as given; never guess
-> the category. Always reply with "Ticket created: <ticket ID>" or "Ticket failed: <reason>".
+> When another agent sends you a request, it will include the registered email, employer (or
+> "Individual candidate"), category (Candidate, Client or Referee), query type, check type, region,
+> the original query and a short summary of the conversation. Use those values exactly as given;
+> never guess the category, query type or check type. Always reply with "Ticket created: <ticket ID>"
+> or "Ticket failed: <reason>".
 
-**Each front agent** (Agents → Add an agent → Copilot Studio → VETTING Ticket Agent; untick
-"Pass conversation history"):
-> When the user asks for a person or a ticket, or sends a message starting "Please create a support
-> ticket", pass the name, email, region and issue to the VETTING Ticket Agent with category = **Client**
-> *(Client agent)* / **Candidate** *(Candidate agent)* / *the "I am a" value (Public agent; ask if missing)*.
-> Then repeat its reply line "Ticket created: <ID>" or "Ticket failed: <reason>" word for word.
+**Each front agent** (Agents → Add an agent → Copilot Studio → VETTING Ticket Agent):
+> When the user asks for a person or a ticket, sends a message starting "Please create a support
+> ticket", or asks about one of the designated ticket intents below, pass the registered email,
+> employer, category, query type, check type, region, the user's original question and a short
+> summary of the conversation to the VETTING Ticket Agent. Category = **Client** *(Client agent)* /
+> **Candidate** *(Candidate agent)* / *the "I am a" value (Public agent; ask if missing)*, except
+> referee-response tickets, which are always **Referee**. Then repeat its reply line
+> "Ticket created: <ID>" or "Ticket failed: <reason>" word for word.
+
+The framework requires the original query and relevant history on the ticket, so either turn
+**Pass conversation history** on, or have the front agent include the original question and a
+summary in the task text (no passwords, ID images or criminal-record details).
+
+## Designated ticket intents (Intent Recognition & Ticket Creation Framework)
+
+For these intents the front agent **does not answer or troubleshoot**. It collects the two mandatory
+details, then creates the ticket:
+
+1. **Registered email**, asked as: *"Please confirm the email address registered to your account. This
+   should be the email address where you originally received the request from us."* An email the user
+   mentions in passing must be confirmed as the registered one before it's used.
+2. **Employer or individual**, asked as: *"Could you please confirm the name of the employer you are
+   completing the verification for? If you are completing the check as an individual candidate, please
+   let me know."*
+
+Don't ask for a detail that's already been clearly given (including through the handoff form). Don't ask
+anything else unless it's needed to route the ticket. Create **one ticket per conversation**. Confirm only
+after HubSpot returns an ID. Never promise a resolution or timeframe.
+
+**Build:** one topic per intent, using the framework's sample questions as trigger phrases. Each topic
+sets **fixed** `Intent`, `QueryType` and `CheckType` variables, then redirects to one shared
+"Collect details → create ticket" topic. The table below follows `INTENTS` in `mock-copilot/server.js`.
+
+| Intent | HubSpot Query Type | Check Type / notes |
+|---|---|---|
+| Access token expired | Portal - Login issue | |
+| Password reset / check link | Check - Link problem | |
+| Check status update | Check - Status query | **ACIC exception:** if ACIC is mentioned, give the approved ACIC response and don't create a ticket |
+| Reference check / referee update & amendments | Reference - Update details | Referencing |
+| Pricing & cost enquiries | Other | Collect **Full name, official email, company** (or "N/A"). Never quote prices. Route to **Sales** |
+| Referee responses (consent / extra info) | Reference - Referee requesting info/consent | Category **Referee** |
+| Document upload / locked check | Data - Unable to submit | |
+| AccessNI enquiries | Other | AccessNI |
+| Expired passport / document acceptability | Data - ID / documents issue | |
+| Incorrect check / wrong application | Check - Change status | |
+| Document rejection / validation | Data - ID / documents issue | |
+| Personal details / amendments | Data - Names issue | Data - Address issue if it's about an address |
+| Certificate / result issues | Check - Result query | |
+| Cancellation / withdrawal | Check - Change status | |
+| Driving licence issues (DBS) | Data - Unable to submit | DBS level if known |
+
+**To confirm with VETTING:** the approved ACIC wording, the Query Type mapping above (especially pricing,
+wrong check and reference status), and the Sales routing for pricing (team, owner or pipeline).
 
 ### Attachments (screenshots)
 
@@ -94,7 +144,12 @@ relying on the connected agent to copy fields. Inputs:
 |---|---|---|
 | `conversationId` | front agent (`System.Conversation.Id`) | Used to **reuse** the ticket if asked twice in one chat |
 | `category` | front agent, **fixed** | Client agent → `Client`; Candidate agent → `Candidate`; Public agent → from `visitorType` (`Candidate`/`Client`/`Referee`) |
-| `name`, `email`, `issue` | handoff form | As submitted |
+| `email` | handoff form / chat | Registered portal email → contact + **Candidate email** |
+| `employer` | handoff form / chat | → **Client Name** (`Individual candidate` if none; pricing: company or `N/A`) |
+| `name` | handoff form / chat | Optional, except for pricing |
+| `queryType`, `checkType` | intent topic, **fixed** | HubSpot option values from the table above |
+| `route` | intent topic, **fixed** | `Sales` for pricing, otherwise Support |
+| `originalQuery`, `issue` | chat / handoff form | The user's own words |
 | `region` | `startConversation` | `UK` → `UK Prod`, `AU` → `AU Prod` |
 | `summary` | front agent | Short summary of the chat (no passwords, ID images or criminal-record detail) |
 
@@ -107,7 +162,8 @@ Per the *Chatbot Integration Doc*:
 1. Look up the stored `conversationId` → if a ticket exists, return it (no duplicate).
 2. Search contact by email → create if missing.
 3. Create ticket: **Support Pipeline → New**, Source = **Chat**, Ticket name `External chatbot – <summary>`,
-   Category, AU / UK Prod, description = issue + summary. Use HubSpot's internal option values, not labels.
+   Category, Query Type, Check Type, Client Name, Candidate email, AU / UK Prod,
+   description = intent + original query + summary. Use HubSpot's internal option values, not labels.
 4. Associate contact ↔ ticket; add a note with the sanitised transcript and the `conversationId`.
 5. Return the ticket ID as `ticketRef` **only after HubSpot confirms creation**.
 

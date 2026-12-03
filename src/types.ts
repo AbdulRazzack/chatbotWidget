@@ -55,8 +55,14 @@ export type VisitorType = "candidate" | "client" | "referee";
 
 /** Value of the `handoffRequest` event the widget sends to the front agent. */
 export interface HandoffRequest {
+  /** Optional on the candidate site; required on public/client (pricing enquiries need a full name). */
   name: string;
+  /** The email registered on the portal, where the check request was received. */
   email: string;
+  /** Employer/client the check is for, or company name for pricing. Empty when individualCandidate. */
+  employer: string;
+  /** Completing the check as an individual, not for an employer. */
+  individualCandidate: boolean;
   issue: string;
   visitorType?: VisitorType;
   region?: Region;
